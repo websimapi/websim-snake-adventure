@@ -48,15 +48,9 @@ export function getLevelConfig(level, width, height) {
         width,
         height,
         start: { x: 4, y: Math.floor(height / 2) }, 
-        exit: { 
-            // Randomize exit position to be on any edge of the map
-            x: Math.random() < 0.5 ? 
-                (Math.random() < 0.5 ? 1 : width - 2) : 
-                Math.floor(1 + Math.random() * (width - 2)),
-            y: Math.random() < 0.5 ? 
-                Math.floor(1 + Math.random() * (height - 2)) : 
-                (Math.random() < 0.5 ? 1 : height - 2)
-        },
+        // Randomize exit position (away from start)
+        exit: { x: Math.floor(width * 0.75) + Math.floor(Math.random() * (width * 0.2)), 
+               y: Math.floor(Math.random() * (height - 4)) + 2 },
         walls: {
             border: true,
             obstacles: []
@@ -68,8 +62,14 @@ export function getLevelConfig(level, width, height) {
     // Customize based on level
     switch(level) {
         case 1:
-            // Level 1: Simple level with few stars randomized across the map
-            config.stars = generateRandomPositions(3, width, height);
+            // Level 1: Simple level with few stars and no key
+            // Randomize star positions
+            for (let i = 0; i < 3; i++) {
+                config.stars.push({
+                    x: 2 + Math.floor(Math.random() * (width - 4)),
+                    y: 2 + Math.floor(Math.random() * (height - 4))
+                });
+            }
             config.walls.obstacles = [
                 { type: 'rect', x: Math.floor(width / 3), y: Math.floor(height / 4), width: 3, height: 3 },
                 { type: 'rect', x: Math.floor(2 * width / 3), y: Math.floor(3 * height / 4), width: 3, height: 3 }
@@ -77,9 +77,19 @@ export function getLevelConfig(level, width, height) {
             break;
             
         case 2:
-            // Level 2: More obstacles and stars, randomized across the map
-            config.stars = generateRandomPositions(5, width, height);
-            config.key = generateRandomPosition(width, height);
+            // Level 2: More obstacles and stars
+            // Randomize star positions
+            for (let i = 0; i < 5; i++) {
+                config.stars.push({
+                    x: 2 + Math.floor(Math.random() * (width - 4)),
+                    y: 2 + Math.floor(Math.random() * (height - 4))
+                });
+            }
+            // Randomize key position
+            config.key = { 
+                x: 2 + Math.floor(Math.random() * (width - 4)), 
+                y: 2 + Math.floor(Math.random() * (height - 4)) 
+            };
             config.walls.obstacles = [
                 { type: 'line', direction: 'horizontal', x: Math.floor(width / 4), y: Math.floor(height / 3), length: Math.floor(width / 2) },
                 { type: 'line', direction: 'horizontal', x: Math.floor(width / 4), y: Math.floor(2 * height / 3), length: Math.floor(width / 2) },
@@ -88,9 +98,20 @@ export function getLevelConfig(level, width, height) {
             break;
             
         case 3:
-            // Level 3: Maze-like with more complex obstacles and random stars
-            config.stars = generateRandomPositions(8, width, height);
-            config.key = generateRandomPosition(width, height);
+            // Level 3: Maze-like with more complex obstacles
+            config.stars = [];
+            // Generate 8 randomly placed stars
+            for (let i = 0; i < 8; i++) {
+                config.stars.push({
+                    x: 2 + Math.floor(Math.random() * (width - 4)),
+                    y: 2 + Math.floor(Math.random() * (height - 4))
+                });
+            }
+            // Randomize key position
+            config.key = { 
+                x: 2 + Math.floor(Math.random() * (width - 4)), 
+                y: 2 + Math.floor(Math.random() * (height - 4)) 
+            };
             
             // Create a maze-like structure
             config.walls.obstacles = [
@@ -112,11 +133,20 @@ export function getLevelConfig(level, width, height) {
             const numStars = 5 + Math.min(10, Math.floor(level / 2));
             const numObstacles = 3 + Math.min(15, Math.floor(level * 1.5));
             
-            // Generate randomized stars
-            config.stars = generateRandomPositions(numStars, width, height);
+            // Generate stars
+            config.stars = [];
+            for (let i = 0; i < numStars; i++) {
+                config.stars.push({
+                    x: 2 + Math.floor(Math.random() * (width - 4)),
+                    y: 2 + Math.floor(Math.random() * (height - 4))
+                });
+            }
             
-            // Add randomized key for levels above 2
-            config.key = generateRandomPosition(width, height);
+            // Add key for levels above 2
+            config.key = {
+                x: 2 + Math.floor(Math.random() * (width - 4)),
+                y: 2 + Math.floor(Math.random() * (height - 4))
+            };
             
             // Generate obstacles
             config.walls.obstacles = [];
@@ -161,23 +191,6 @@ export function getLevelConfig(level, width, height) {
     ensureNoOverlap(config);
     
     return config;
-}
-
-// Helper function to generate random positions
-function generateRandomPosition(width, height) {
-    return {
-        x: 2 + Math.floor(Math.random() * (width - 4)),
-        y: 2 + Math.floor(Math.random() * (height - 4))
-    };
-}
-
-// Helper function to generate multiple random positions
-function generateRandomPositions(count, width, height) {
-    const positions = [];
-    for (let i = 0; i < count; i++) {
-        positions.push(generateRandomPosition(width, height));
-    }
-    return positions;
 }
 
 function ensureNoOverlap(config) {
