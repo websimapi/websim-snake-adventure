@@ -5,11 +5,11 @@ import { updateUI, showMessage, hideMessage } from 'ui';
 // Game canvas setup
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
-canvas.width = 800;
-canvas.height = 560;
+canvas.width = 900;
+canvas.height = 600;
 
 // Game constants
-const GRID_SIZE = 20;
+const GRID_SIZE = 15;
 const GRID_WIDTH = canvas.width / GRID_SIZE;
 const GRID_HEIGHT = canvas.height / GRID_SIZE;
 
@@ -285,4 +285,3 @@ function drawKey(x, y) {
 
 // Initialize game on window load
 window.onload = init;
-

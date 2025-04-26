@@ -17,8 +17,8 @@ body {
 
 #game-container {
     position: relative;
-    width: 800px;
-    height: 600px;
+    width: 900px;
+    height: 660px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -75,4 +75,3 @@ body {
 #start-button:hover {
     background-color: #3aa8a8;
 }
-

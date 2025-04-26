@@ -47,8 +47,8 @@ export function getLevelConfig(level, width, height) {
     const config = {
         width,
         height,
-        start: { x: 2, y: Math.floor(height / 2) },
-        exit: { x: width - 2, y: Math.floor(height / 2) },
+        start: { x: 4, y: Math.floor(height / 2) }, 
+        exit: { x: width - 4, y: Math.floor(height / 2) },
         walls: {
             border: true,
             obstacles: []
@@ -235,15 +235,47 @@ function ensureNoOverlap(config) {
         return true;
     };
     
-    // Ensure start position is free (unlikely to be an issue)
-    if (!isPositionFree(config.start.x, config.start.y)) {
-        // Find a new start position
-        for (let x = 1; x < config.width - 1; x++) {
-            for (let y = 1; y < config.height - 1; y++) {
-                if (isPositionFree(x, y)) {
-                    config.start.x = x;
-                    config.start.y = y;
-                    break;
+    // Ensure start position is free and has enough space for the initial snake
+    const ensureSafeStartArea = () => {
+        // Need space for the initial snake (3 cells in a row)
+        for (let x = 4; x < config.width - 4; x++) {
+            for (let y = 4; y < config.height - 4; y++) {
+                if (isPositionFree(x, y) && isPositionFree(x-1, y) && isPositionFree(x-2, y)) {
+                    // Check that the surrounding area is also free (give extra space)
+                    let areaSafe = true;
+                    for (let dx = -1; dx <= 1; dx++) {
+                        for (let dy = -1; dy <= 1; dy++) {
+                            if (x+dx < 1 || x+dx >= config.width-1 || 
+                                y+dy < 1 || y+dy >= config.height-1) {
+                                areaSafe = false;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    if (areaSafe) {
+                        config.start.x = x;
+                        config.start.y = y;
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    };
+
+    // Try to find a safe start area
+    if (!ensureSafeStartArea()) {
+        // If no ideal position found, at least make sure the start position is free
+        if (!isPositionFree(config.start.x, config.start.y)) {
+            // Find a new start position
+            for (let x = 3; x < config.width - 3; x++) {
+                for (let y = 3; y < config.height - 3; y++) {
+                    if (isPositionFree(x, y) && isPositionFree(x-1, y) && isPositionFree(x-2, y)) {
+                        config.start.x = x;
+                        config.start.y = y;
+                        break;
+                    }
                 }
             }
         }
@@ -306,4 +338,3 @@ function ensureNoOverlap(config) {
         }
     }
 }
-
