@@ -9,9 +9,11 @@ canvas.width = 900;
 canvas.height = 600;
 
 // Game constants
-const GRID_SIZE = 15;
+const GRID_SIZE = 12; 
 const GRID_WIDTH = canvas.width / GRID_SIZE;
 const GRID_HEIGHT = canvas.height / GRID_SIZE;
+const SNAKE_SPEED = 8; 
+let lastMoveTime = 0;
 
 // Game variables
 let snake;
@@ -52,6 +54,7 @@ function startGame() {
     }
     hideMessage();
     isPaused = false;
+    lastMoveTime = 0; 
     requestAnimationFrame(gameLoop);
 }
 
@@ -185,24 +188,33 @@ function checkExit() {
 function gameLoop(timestamp) {
     if (isPaused) return;
     
-    // Update snake position
-    snake.move();
+    // Control snake movement speed
+    if (!lastMoveTime) lastMoveTime = timestamp;
+    const deltaTime = timestamp - lastMoveTime;
     
-    // Check for collisions
-    if (checkCollisions()) {
-        gameOver = true;
-        showMessage("Game Over", "Press Start to play again");
-        return;
+    // Only update snake position at the specified speed
+    if (deltaTime > 1000 / SNAKE_SPEED) {
+        lastMoveTime = timestamp;
+        
+        // Update snake position
+        snake.move();
+        
+        // Check for collisions
+        if (checkCollisions()) {
+            gameOver = true;
+            showMessage("Game Over", "Press Start to play again");
+            return;
+        }
+        
+        // Check for star collection
+        checkStarCollection();
+        
+        // Check for key collection
+        checkKeyCollection();
+        
+        // Check if reached exit
+        checkExit();
     }
-    
-    // Check for star collection
-    checkStarCollection();
-    
-    // Check for key collection
-    checkKeyCollection();
-    
-    // Check if reached exit
-    checkExit();
     
     // Draw everything
     drawGame();
@@ -233,12 +245,51 @@ function drawGame() {
         drawKey(keyPosition.x * GRID_SIZE + GRID_SIZE/2, keyPosition.y * GRID_SIZE + GRID_SIZE/2);
     }
     
-    // Draw exit
-    ctx.fillStyle = exitOpen ? '#00ff00' : '#ff0000';
-    ctx.fillRect(exitPosition.x * GRID_SIZE, exitPosition.y * GRID_SIZE, GRID_SIZE, GRID_SIZE);
+    // Draw exit - more visible now
+    if (exitOpen) {
+        // Draw green open exit with door effect
+        ctx.fillStyle = '#00ff00';
+        ctx.fillRect(exitPosition.x * GRID_SIZE, exitPosition.y * GRID_SIZE, GRID_SIZE, GRID_SIZE);
+        
+        // Draw door opening
+        ctx.fillStyle = '#0a1525';
+        ctx.fillRect(exitPosition.x * GRID_SIZE + 2, exitPosition.y * GRID_SIZE + 2, GRID_SIZE - 4, GRID_SIZE - 4);
+        
+        // Add exit text above the exit
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '10px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('EXIT', exitPosition.x * GRID_SIZE + GRID_SIZE/2, exitPosition.y * GRID_SIZE - 2);
+    } else {
+        // Draw closed red exit
+        ctx.fillStyle = '#ff0000';
+        ctx.fillRect(exitPosition.x * GRID_SIZE, exitPosition.y * GRID_SIZE, GRID_SIZE, GRID_SIZE);
+        
+        // Draw X to show it's closed
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(exitPosition.x * GRID_SIZE + 2, exitPosition.y * GRID_SIZE + 2);
+        ctx.lineTo(exitPosition.x * GRID_SIZE + GRID_SIZE - 2, exitPosition.y * GRID_SIZE + GRID_SIZE - 2);
+        ctx.moveTo(exitPosition.x * GRID_SIZE + GRID_SIZE - 2, exitPosition.y * GRID_SIZE + 2);
+        ctx.lineTo(exitPosition.x * GRID_SIZE + 2, exitPosition.y * GRID_SIZE + GRID_SIZE - 2);
+        ctx.stroke();
+    }
     
     // Draw snake
     snake.draw(ctx);
+    
+    // Show objectives text
+    let objectivesText = `Collect ${totalStars} stars`;
+    if (keyPosition || (!keyPosition && !hasKey)) {
+        objectivesText += " and the key";
+    }
+    objectivesText += " to open the exit";
+    
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '12px Arial';
+    ctx.textAlign = 'left';
+    ctx.fillText(objectivesText, 10, canvas.height - 10);
 }
 
 function drawStar(cx, cy, spikes, outerRadius, innerRadius) {
